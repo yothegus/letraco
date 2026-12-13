@@ -1,6 +1,6 @@
 # Letraço
 
-Jogo de palavras em grade, em português do Brasil. Ligue letras vizinhas (inclusive na diagonal) e ache o máximo de palavras antes que o tempo acabe. Roda direto no navegador, no celular ou no computador, sem servidor e sem instalar nada.
+Jogo de palavras em grade, em português do Brasil. Ligue letras vizinhas (inclusive na diagonal) e ache o máximo de palavras antes que o tempo acabe. Roda direto no navegador, no celular ou no computador. O jogo no mesmo aparelho não precisa de servidor; as partidas online e o ranking global funcionam quando o projeto é publicado no Cloudflare (veja mais abaixo).
 
 O dicionário tem 400.686 palavras do português brasileiro, com conjugações, plurais, nomes próprios comuns e estrangeirismos de uso cotidiano (mouse, shopping, selfie e similares).
 
@@ -13,6 +13,7 @@ O dicionário tem 400.686 palavras do português brasileiro, com conjugações, 
 - O `Q` vem sempre junto com o `U`, na mesma casa.
 - Tabuleiros 4×4, 5×5 e 6×6. A palavra mínima tem 3 letras no 4×4 e 4 letras nos maiores.
 - De 1 a 6 pessoas no mesmo aparelho, cada uma na sua vez. Opcionalmente, palavras achadas por mais de uma pessoa não pontuam.
+- Online (só na versão com servidor): até 12 pessoas na mesma sala, cada uma no seu aparelho, jogando o mesmo tabuleiro ao mesmo tempo.
 - No fim de cada rodada aparece o gabarito com todas as palavras possíveis, das mais comuns para as mais raras. As que foram achadas ficam em verde.
 
 | Letras | Pontos |
@@ -23,19 +24,23 @@ O dicionário tem 400.686 palavras do português brasileiro, com conjugações, 
 | 7 | 5 |
 | 8 ou mais | 11 |
 
-Também há um ranking das melhores rodadas por tamanho de tabuleiro, guardado no próprio aparelho.
+Também há um ranking das melhores rodadas por tamanho de tabuleiro, guardado no próprio aparelho. Na versão com servidor, há ainda um ranking global.
 
 ## Rodar no seu computador
 
-Precisa só do [Node.js](https://nodejs.org) 18 ou mais novo. Não há dependências para instalar.
+Precisa do [Node.js](https://nodejs.org) 18 ou mais novo (o teste do servidor usa o `WebSocket` do Node 22).
 
 ```bash
-npm start      # serve o jogo em http://localhost:8080
-npm test       # roda os testes do núcleo do jogo
-npm run build  # gera a pasta dist/
+npm start        # só o jogo, em http://localhost:8080 (sem online nem ranking global)
+npm install      # uma vez, para o jogo com online (instala o wrangler)
+npm run dev      # jogo com online e ranking global, em http://localhost:8787
+npm test         # testes do núcleo do jogo e do servidor
+npm run build    # gera a pasta dist/
 ```
 
 O jogo carrega o dicionário com `fetch`, por isso não abre com duplo clique em `index.html`. Para jogar sem servidor, use o arquivo único gerado pelo build (veja abaixo).
+
+O teste do servidor sobe uma cópia local do Cloudflare (`wrangler dev`). Se o `npm install` não tiver sido feito, esse teste é pulado.
 
 ## Publicar no GitHub Pages
 
@@ -43,7 +48,24 @@ O jogo carrega o dicionário com `fetch`, por isso não abre com duplo clique em
 2. No repositório, abra **Settings → Pages** e, em **Source**, escolha **GitHub Actions**.
 3. A cada `push` na `main`, o workflow `.github/workflows/pages.yml` roda os testes, gera o `dist/` e publica.
 
-O jogo fica em `https://<seu-usuario>.github.io/<nome-do-repositorio>/`.
+Sem o workflow, há uma alternativa mais simples: em **Settings → Pages**, escolha **Deploy from a branch**, branch `main` e pasta `/ (root)`. Funciona porque o `index.html` está na raiz e o dicionário em `data/`.
+
+O jogo fica em `https://<seu-usuario>.github.io/<nome-do-repositorio>/`. No GitHub Pages não há servidor, então o botão de jogar online e o ranking global ficam escondidos; o jogo no mesmo aparelho e o ranking local funcionam normalmente.
+
+## Publicar no Cloudflare (online e ranking global)
+
+O Cloudflare hospeda a página e o servidor juntos, então este caminho substitui o GitHub Pages. O repositório continua no GitHub, e o Cloudflare publica de novo a cada `push`.
+
+1. No painel do Cloudflare, abra **Workers & Pages → Create application** e escolha importar um repositório do **GitHub**.
+2. Autorize o Cloudflare a ler o repositório e selecione-o.
+3. Confira que o **nome do projeto** é `letraco`, igual ao campo `name` de `wrangler.jsonc`. Se for outro, o build falha.
+4. Deixe o **Build command** vazio (o `wrangler.jsonc` já manda rodar `node scripts/build.js`) e o **Deploy command** como `npx wrangler deploy`.
+5. Desative as compilações de branches que não sejam a `main`, se o painel oferecer essa opção.
+6. Conclua. Depois do primeiro build, o jogo abre em `https://letraco.<sua-conta>.workers.dev`, já com o botão **Jogar online**.
+
+Para publicar do seu computador, sem passar pelo GitHub, rode `npx wrangler login` e depois `npm run deploy`.
+
+Os nomes dos botões no painel podem mudar com o tempo. Os limites do plano gratuito (requisições, tempo de uso dos Durable Objects e mensagens de WebSocket) estão na documentação do Cloudflare, e vale conferir antes de divulgar o jogo para muita gente.
 
 ## O que o build gera
 
@@ -57,13 +79,19 @@ index.html            página principal
 css/style.css         estilos
 js/core.js            normalização, Trie, resolvedor e gerador de tabuleiros (sem DOM)
 js/game.js            telas e jogo no mesmo aparelho
-js/online.js          partidas online (veja a nota abaixo)
-js/rank.js            ranking
+js/net.js             conexão com as salas do Cloudflare (WebSocket)
+js/online.js          partidas online
+js/rank.js            ranking local e global
 js/main.js            carrega o dicionário e inicia o jogo
 data/dicionario_ptbr.json dicionário
+src/worker.js         servidor do Cloudflare: rotas /api/sala e /api/ranking
+src/sala.js           uma sala online (Durable Object com WebSocket)
+src/ranking.js        ranking global (Durable Object)
+src/validar.js        confere nomes, tabuleiros e resultados recebidos
+wrangler.jsonc        configuração do Cloudflare
 scripts/build.js      gera dist/
-scripts/serve.js      servidor local
-test/core.test.js     testes
+scripts/serve.js      servidor local só para o jogo
+test/                 testes do núcleo, da validação e do servidor
 THIRD_PARTY_NOTICES.md créditos e licenças do dicionário
 ```
 
@@ -83,7 +111,23 @@ Na inicialização, o jogo monta uma Trie a partir das chaves. Ela valida os pre
 
 ## Partidas online e ranking global
 
-Na versão publicada no Claude, as partidas online e o ranking global usam recursos que só existem lá (`claude.use("room")` e `claude.use("db")`). No GitHub Pages esses recursos não existem, então o jogo esconde o botão de jogar online e o ranking global, e mantém o jogo no mesmo aparelho e o ranking local. Essa parte fica isolada em `js/online.js` e `js/rank.js`, o que facilita ligar outro serviço no lugar, como Firebase ou WebRTC.
+**Como funciona.** Cada código de sala é um Durable Object do Cloudflare. A sala guarda, para cada pessoa conectada, o nome, a partida em andamento e o resultado, e repassa isso a todos por WebSocket. Quem inicia a partida sorteia o tabuleiro, e todos os outros recebem as mesmas letras. Quem sai ou perde a conexão some da sala, e o navegador tenta voltar sozinho. O ranking global é outro Durable Object, que guarda as 100 melhores rodadas de cada tamanho de tabuleiro, uma por jogador.
+
+**Limites.** Até 12 pessoas por sala. Cada pessoa pode mandar cerca de 10 mensagens por segundo, e quem passa disso é desconectado. As mensagens recebidas são conferidas pelo servidor (formato, tamanho, letras do tabuleiro, tempo de partida, nome com até 12 caracteres).
+
+**Onde o jogo roda em cada lugar:**
+
+| Onde | Jogo no mesmo aparelho | Online | Ranking global |
+| --- | --- | --- | --- |
+| Cloudflare (`npm run deploy`) | sim | sim | sim |
+| `npm run dev` | sim | sim | sim |
+| GitHub Pages ou `npm start` | sim | escondido | escondido |
+| `letraco-standalone.html` | sim | escondido | escondido |
+| Página publicada no Claude | sim | só para quem está logado | só para quem está logado |
+
+O jogo decide sozinho: ao abrir, pergunta a `api/ping`. Se o servidor responde, liga o online; se não, esconde os botões.
+
+**Atenção: as pontuações são confiáveis só entre amigos.** O dicionário tem 13,5 MB e fica no navegador, não no servidor. Por isso quem confere as palavras e soma os pontos é o navegador de cada jogador, e o servidor só confere se a pontuação é possível para aquele tamanho de tabuleiro (tetos de 2.500, 8.000 e 17.000 pontos no 4×4, 5×5 e 6×6) e limita a frequência dos envios. Alguém que mexa no código da página ainda consegue mandar uma pontuação alta que seja plausível. O ranking global também não filtra nomes impróprios, e o ranking mostra a pontuação da rodada antes de descontar as palavras repetidas.
 
 ## Créditos e licenças
 
