@@ -1,0 +1,39 @@
+:root{--bg:#2F46E0;--card:#ffffff22;--ink:#fff;--tile:#FFF1CF;--tink:#1B2370;--edge:#C8B27A;--hot:#FFD23F;--ok:#2BD98B;--bad:#FF6B86;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141B58;--card:#ffffff14;--tile:#EADDB8;--edge:#A8945C}}
+:root[data-theme="dark"]{--bg:#141B58;--card:#ffffff14;--tile:#EADDB8;--edge:#A8945C}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:800 16px/1.3 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+#app{max-width:480px;margin:0 auto;padding:16px;min-height:100%;display:flex;flex-direction:column;gap:14px}
+.logo{display:flex;justify-content:center;gap:6px;margin:8px 0 2px}
+.mini{font:400 clamp(26px,8.5vw,40px)/1 "Bagel Fat One",Nunito,sans-serif;width:1.3em;aspect-ratio:1;display:grid;place-items:center;background:var(--tile);color:var(--tink);border-radius:.28em;box-shadow:0 .09em 0 var(--edge)}
+h2{font:400 26px "Bagel Fat One",Nunito,sans-serif;margin:0}
+.card{background:var(--card);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:inherit;color:inherit;background:#ffffff1f;border:0;border-radius:12px;padding:8px 12px;min-width:44px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--hot);color:var(--tink)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=text]{font:inherit;width:100%;padding:10px 12px;border-radius:12px;border:2px solid #ffffff33;background:#00000026;color:inherit;min-height:44px}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--hot)}
+.btn{font:400 22px "Bagel Fat One",Nunito,sans-serif;background:var(--hot);color:var(--tink);border:0;border-radius:18px;padding:14px 20px;box-shadow:0 6px 0 #B8941A;cursor:pointer;width:100%}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #B8941A}
+.btn.ghost{background:none;border:2px solid #ffffff55;color:inherit;box-shadow:none;font-size:18px;padding:10px}
+.sub{opacity:.85;font-weight:600;font-size:14px;margin:0}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:12px;border-radius:9px;background:#00000033;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);width:100%}
+.cur{min-height:48px;display:grid;place-items:center;font:400 32px "Bagel Fat One",Nunito,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.cur.ok{color:var(--ok);text-transform:none}.cur.bad{color:var(--bad)}
+.grid{--s:min(92vw,44vh,420px);width:var(--s);height:var(--s);margin:0 auto;display:grid;grid-template:repeat(var(--n),1fr)/repeat(var(--n),1fr);gap:calc(var(--s)*.035);touch-action:none;user-select:none;-webkit-user-select:none}
+.tile{display:grid;place-items:center;background:var(--tile);color:var(--tink);border-radius:20%;font:400 calc(var(--s)*.6/var(--n))/1 "Bagel Fat One",Nunito,sans-serif;text-transform:uppercase;box-shadow:0 calc(var(--s)*.02) 0 var(--edge);transition:transform .06s}
+.tile.on{background:var(--hot);transform:translateY(3px);box-shadow:none}
+.list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{background:#ffffff22;border-radius:10px;padding:4px 9px;font-size:14px}
+.chip b{color:var(--hot);margin-left:5px}.chip.x{text-decoration:line-through;opacity:.5}.chip.miss{background:#00000033}
+.chip.got{background:var(--ok);color:var(--tink)}.gab{justify-content:flex-start;max-height:40vh;overflow:auto}
+.rank{display:flex;justify-content:space-between;font:400 22px "Bagel Fat One",Nunito,sans-serif}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.card a{color:var(--hot)}

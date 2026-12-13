@@ -1,0 +1,14 @@
+{
+  "name": "letraco",
+  "version": "1.0.0",
+  "description": "Jogo de palavras em grade, em português do Brasil.",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "build": "node scripts/build.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
