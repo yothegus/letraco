@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "letraco",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-06-01",
+  // Gera dist/ (site + dicionário) antes de publicar ou rodar localmente.
+  "build": {
+    "command": "node scripts/build.js"
+  },
+  // A página e o dicionário são arquivos estáticos; só /api/* passa pelo Worker.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "SALA", "class_name": "Sala" },
+      { "name": "RANKING", "class_name": "Ranking" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Sala", "Ranking"] }
+  ]
+}
